@@ -880,9 +880,10 @@ factorization. Computes the column permutation `q`, row permutation `pinv`,
 column elimination tree, per-row `leftmost`, and the upper-bound sizes of
 the V (Householder) and R buffers.
 
-The input is a `SparseMatrixCSC` (the SparseArrays stdlib format); its
+The native input is a `SparseMatrixCSC` (the SparseArrays stdlib format); its
 `colptr`/`rowval`/`nzval` are read directly with no transpose or intermediate
-allocation.
+allocation. A `SparseMatrixCSR` (from `SparseMatricesCSR.jl`) is also accepted
+when that package is loaded, via an extension that converts to CSC.
 
 `ordering` selects the column ordering:
   * `:default`  — `:amd` if the AMD.jl extension is loaded (`using AMD`),
@@ -1065,6 +1066,10 @@ workspace on the symbolic is reused — steady-state calls allocate nothing
 (unless `adaptive_dense=true` triggers, which allocates the dense block).
 Otherwise a fresh analyze is performed (and a new workspace lazily built)
 before refactoring.
+
+When `SparseMatricesCSR` is loaded, `A` can also be a `SparseMatrixCSR`.
+Each CSR call allocates a CSC conversion that preserves stored zeros in
+the sparsity pattern.
 
 The `drop_tol`, `adaptive_dense`, and `dense_threshold` keywords have the
 same meaning as in [`scpqr_factor`](@ref).
@@ -2574,7 +2579,9 @@ end
 # for the four standard BLAS element types, on tiny well-conditioned and
 # rank-deficient `SparseMatrixCSC` inputs (the native API), so the specialized
 # methods land in the package image. Only the `:natural` ordering is exercised:
-# `:amd` lives in a weak-dep extension and cannot be loaded from here.
+# `:amd` lives in a weak-dep extension and cannot be loaded from here. The
+# `SparseMatrixCSR` overloads live in their own extension, which carries its
+# own workload.
 
 @setup_workload begin
     @compile_workload begin
