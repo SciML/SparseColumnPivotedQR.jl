@@ -9,6 +9,7 @@ updates:
       - "/"
       - "/docs"
       - "/bench"
+      - "/test/qa"
     schedule:
       interval: "daily"
     groups:
