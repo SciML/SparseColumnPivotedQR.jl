@@ -225,7 +225,6 @@ mutable struct _CSRQRWorkspace{T, RT}
     rowval_A::Vector{Int}
     nzval_A::Vector{T}
     col_nrm2::Vector{RT}
-    work_perm::Vector{Int}
     # Intermediate CSC of S = P A Q.
     colptr_S::Vector{Int}
     rowval_S::Vector{Int}
@@ -300,7 +299,6 @@ function _alloc_workspace(
         Vector{Int}(undef, nnz_A),
         Vector{T}(undef, nnz_A),
         Vector{RT}(undef, n),
-        Vector{Int}(undef, n + 1),
         Vector{Int}(undef, n + 1),
         Vector{Int}(undef, nnz_A),
         Vector{T}(undef, nnz_A),
